@@ -65,7 +65,7 @@ function renderItem(id){
   if(x.cover) html += `<div><img class="cover" src="${x.cover}" alt="${esc(x.title)} 封面"></div>`;
   html += add('h1', x.title) + `<div class="muted">${esc(x.author||'')}${x.source?' · '+esc(x.source):''}</div>`;
   for(const s of x.sections){ if(s.heading) html += add('h2', s.heading); for(const p of s.paragraphs) html += add('p', p); }
-  html += `<div class="player"><button id="play" class="main">播放</button>${[1,1.75,2].map(r=>`<button data-rate="${r}" class="${r===rate?'on':''}">${r}x</button>`).join('')}<button id="restart">從頭</button></div>`;
+  html += `<div class="player"><button id="play" class="main">播放</button>${[1,1.25,1.5,1.75,2].map(r=>`<button data-rate="${r}" class="${r===rate?'on':''}">${r}x</button>`).join('')}<button id="restart">從頭</button></div>`;
   app.innerHTML = html; window.scrollTo(0,0);
   const saved = parseInt(localStorage.getItem('pos:'+id)||'0',10);
   if(saved>0 && saved<queue.length){ // 回到上次聽到的位置
