@@ -24,3 +24,7 @@ a{color:inherit;text-decoration:none}
 .reading{background:rgba(180,68,44,.12);border-radius:4px}
 
 .lastpos{border-left:3px solid #c9a227;padding-left:10px}
+
+.meta{color:var(--muted);font-size:15px;margin:2px 0 0}
+.filters.sorts{margin:0 0 8px}
+h2.listhead{font-size:20px;line-height:1.4;margin:8px 0 4px;font-weight:600}

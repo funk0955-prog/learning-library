@@ -4,7 +4,9 @@ const app = document.getElementById('app');
 const synth = window.speechSynthesis;
 let rate = parseFloat(localStorage.getItem('rate') || '1');
 let filter = '全部';
+let sortMode = 'newest';
 let queue = [], idx = 0, playing = false, paused = false, curId = null;
+let viewedThisOpen = null;
 
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function pickVoice(){
@@ -47,23 +49,66 @@ function toggle(){
 function setRate(r){ rate=r; localStorage.setItem('rate',r); document.querySelectorAll('[data-rate]').forEach(b=>b.classList.toggle('on',+b.dataset.rate===r)); if(playing && !paused) speakFrom(idx); }
 function updateBtn(){ const b=document.getElementById('play'); if(b) b.textContent = (playing&&!paused)?'暫停':(paused?'繼續':'播放'); }
 
+function formatAdded(iso){
+  if(!iso) return '';
+  const p = String(iso).slice(0,10).split('-');
+  if(p.length!==3) return '';
+  const y=+p[0], m=+p[1], d=+p[2];
+  if(!y||!m||!d) return '';
+  return `${y}年${m}月${d}日收錄`;
+}
+function getViews(){
+  try { return JSON.parse(localStorage.getItem('views')||'{}'); }
+  catch { return {}; }
+}
+function viewCount(id){ return getViews()[id]||0; }
+function viewLabel(n){ return n>0 ? `看過 ${n} 次` : '還沒看過'; }
+function bumpView(id){
+  const v = getViews();
+  v[id] = (v[id]||0)+1;
+  localStorage.setItem('views', JSON.stringify(v));
+}
+function itemMeta(x){
+  const bits = [formatAdded(x.added), viewLabel(viewCount(x.id))].filter(Boolean);
+  return bits.length ? `<div class="meta">${bits.map(esc).join(' · ')}</div>` : '';
+}
+function sortedItems(list){
+  const copy = list.slice();
+  if(sortMode==='least'){
+    copy.sort((a,b)=>{
+      const d = viewCount(a.id)-viewCount(b.id);
+      if(d) return d;
+      const ad = a.added||'', bd = b.added||'';
+      if(ad!==bd) return ad<bd ? -1 : 1; // 看過次數相同時，較早收錄的在前
+      return (a.addedOrder||0)-(b.addedOrder||0);
+    });
+  }
+  // 「最新」沿用 library.js 已排好的收錄日期新到舊
+  return copy;
+}
+
 function renderList(){
-  stop(); curId=null;
+  stop(); curId=null; viewedThisOpen=null;
   const cats = ['全部', ...new Set(LIB.map(x=>x.category))];
-  const items = LIB.filter(x=>filter==='全部'||x.category===filter);
+  const items = sortedItems(LIB.filter(x=>filter==='全部'||x.category===filter));
+  const heading = sortMode==='least' ? '最少看過' : '最新';
   app.innerHTML = `<h1>小詹的學習庫</h1><div class="muted">${LIB.length} 份筆記，書與短影片</div>
   <div class="filters">${cats.map(c=>`<button class="${c===filter?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-  ${items.map(x=>`<a class="item" href="#/item/${x.id}">${x.cover?`<img src="${x.cover}" alt="">`:''}<div><div class="t">${esc(x.title)}</div><div class="muted">${esc(x.type==='video'?'短影片':'書')} · ${esc(x.author||'')} · ${esc(x.category)}</div>${x.blurb?`<div class="muted">${esc(x.blurb)}</div>`:''}</div></a>`).join('')}`;
+  <div class="filters sorts">${['newest','least'].map(s=>`<button class="${s===sortMode?'on':''}" data-sort="${s}">${s==='newest'?'最新':'最少看過'}</button>`).join('')}</div>
+  <h2 class="listhead">${heading}</h2>
+  ${items.map(x=>`<a class="item" href="#/item/${x.id}">${x.cover?`<img src="${x.cover}" alt="">`:''}<div><div class="t">${esc(x.title)}</div><div class="muted">${esc(x.type==='video'?'短影片':'書')} · ${esc(x.author||'')} · ${esc(x.category)}</div>${itemMeta(x)}${x.blurb?`<div class="muted">${esc(x.blurb)}</div>`:''}</div></a>`).join('')}`;
   app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{filter=b.dataset.cat;renderList();});
+  app.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{sortMode=b.dataset.sort;renderList();});
 }
 function renderItem(id){
   stop(); curId=id;
   const x = LIB.find(i=>i.id===id); if(!x){ location.hash='#/'; return; }
+  if(viewedThisOpen!==id){ viewedThisOpen=id; bumpView(id); }
   queue=[]; idx=0;
   const add = (tag,text)=>{ const i=queue.length; queue.push({text}); return `<${tag} data-p="${i}">${esc(text)}</${tag}>`; };
   let html = `<a class="back" href="#/">‹ 回清單</a>`;
   if(x.cover) html += `<div><img class="cover" src="${x.cover}" alt="${esc(x.title)} 封面"></div>`;
-  html += add('h1', x.title) + `<div class="muted">${esc(x.author||'')}${x.source?' · '+esc(x.source):''}</div>`;
+  html += add('h1', x.title) + `<div class="muted">${esc(x.author||'')}${x.source?' · '+esc(x.source):''}</div>` + itemMeta(x);
   for(const s of x.sections){ if(s.heading) html += add('h2', s.heading); for(const p of s.paragraphs) html += add('p', p); }
   html += `<div class="player"><button id="play" class="main">播放</button>${[1,1.25,1.5,1.75,2].map(r=>`<button data-rate="${r}" class="${r===rate?'on':''}">${r}x</button>`).join('')}<button id="restart">從頭</button></div>`;
   app.innerHTML = html; window.scrollTo(0,0);
