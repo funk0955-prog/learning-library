@@ -61,3 +61,41 @@ main.drawing .u{cursor:pointer}
 #pop button{font:inherit;font-size:16px;padding:8px 14px;border-radius:8px;border:0;background:none;color:var(--bg)}
 #pop button[data-act=rm]{background:#d4202a;color:#fff}
 main.reader{overflow-wrap:anywhere}
+
+/* 書的章節列：可橫向滑動、可點、可貼在畫面上方 */
+.chnav{
+  position:sticky;
+  top:env(safe-area-inset-top, 0px);
+  z-index:10;
+  background:var(--bg);
+  margin:12px -20px 8px;
+  padding:8px 20px 4px;
+  border-bottom:1px solid var(--line);
+}
+.chnav-track{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  scroll-padding-inline:16px;
+  padding:2px 16px 10px 0;
+}
+.chnav-track::-webkit-scrollbar{display:none}
+.chnav button{
+  flex:none;
+  font:inherit;
+  font-size:17px;
+  line-height:1.3;
+  padding:10px 16px;
+  min-height:44px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:none;
+  color:var(--fg);
+  white-space:nowrap;
+}
+.chnav button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.reader h2,.reader h3,.reader h4{scroll-margin-top:calc(72px + env(safe-area-inset-top, 0px))}
+
+.chnav-end{flex:none;width:12px;height:1px}
