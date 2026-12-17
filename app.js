@@ -369,7 +369,7 @@ function applyTextSize(keepAnchor){
 }
 function setPlayerH(){ const pl = document.querySelector('.player'); if(pl) document.documentElement.style.setProperty('--ph', pl.offsetHeight + 'px'); }
 function bindUnits(root){
-  root.querySelectorAll('[data-p]').forEach(el => el.ondblclick = () => { if(!drawMode) speakFrom(+el.dataset.p); }); // 點兩下從這段開始念
+  root.querySelectorAll('[data-p]').forEach(el => el.ondblclick = () => { if(drawMode || (window.KBEdit && KBEdit.busy())) return; if(window.KBEdit && KBEdit.scheduleSpeak) KBEdit.scheduleSpeak(+el.dataset.p); else speakFrom(+el.dataset.p); }); // 點兩下從這段開始念
 }
 function renderItem(id, keep, opts){
   opts = opts || {};
@@ -378,7 +378,9 @@ function renderItem(id, keep, opts){
   if(keep) savePos(id, curChapter, anchor);
   limitsFor(ts);
   stop(); curId = id; hidePop(); drawMode = false; lastSel = [];
-  const x = LIB.find(i => i.id === id); if(!x){ location.hash = '#/'; return; }
+  let x = LIB.find(i => i.id === id); if(!x){ location.hash = '#/'; return; }
+  const editedSecs = window.KBEdit && KBEdit.sectionsFor(id);
+  if(editedSecs) x = Object.assign({}, x, {sections: editedSecs}); // 手機上改過、網站還沒重新產生的版本
   if(viewedThisOpen !== id){ viewedThisOpen = id; bumpView(id); }
   const headings = itemHeadings(x);
   const nav = useChapterNav(x);
@@ -449,6 +451,7 @@ function renderItem(id, keep, opts){
   <div class="tbrow"><button id="tb-mode">畫線模式：關</button><button id="tb-draw" class="red">畫紅線</button></div>
   <div id="tb-hint" class="tbhint"></div>
   <div class="tbrow"><button id="tb-clear" class="quiet">${clearLab}</button><button id="tb-close" class="quiet">收起</button></div>
+  <div class="tbrow tbedit"><span class="tbl" id="tb-token-lab">修改文字：點三下段落</span><button id="tb-token" class="quiet">設定權杖</button></div>
 </div>`;
   app.classList.add('reader');
   app.innerHTML = html; window.scrollTo(0, 0);
@@ -511,6 +514,7 @@ function renderItem(id, keep, opts){
     saveHL(); hint('已清除');
   };
   noFocus(document.getElementById('tb-draw')); // 只有「畫紅線」要保住選取範圍
+  if(window.KBEdit) KBEdit.onRender(id);
   if(keep){
     if(wasOpen) fab.click();
     if(wasDraw) document.getElementById('tb-mode').click();

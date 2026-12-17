@@ -99,3 +99,26 @@ main.reader{overflow-wrap:anywhere}
 .reader h2,.reader h3,.reader h4{scroll-margin-top:calc(72px + env(safe-area-inset-top, 0px))}
 
 .chnav-end{flex:none;width:12px;height:1px}
+
+/* 點三下修改文字 */
+#ed{margin:0 0 18px;padding:0}
+#ed .ed-ta{display:block;width:100%;font:inherit;font-size:1em;line-height:1.8;color:var(--fg);background:transparent;border:0;border-left:3px solid var(--accent);border-radius:0;padding:2px 0 2px 10px;resize:none;overflow:hidden;outline:none;-webkit-appearance:none}
+#ed.ed-h2 .ed-ta{font-size:1.55em;line-height:1.35;font-weight:700}
+#ed.ed-h3 .ed-ta{font-size:1.32em;line-height:1.4;font-weight:700;color:var(--accent)}
+#ed.ed-h4 .ed-ta{font-size:1.12em;line-height:1.4;font-weight:700}
+#ed.ed-li{margin:0 0 .5em}
+.ed-bar{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
+.ed-bar button{font:inherit;font-size:.85em;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--fg);touch-action:manipulation}
+.ed-bar button.ed-save{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.ed-bar button.ed-del{border-color:transparent;color:#d4202a}
+.ed-bar button:disabled{opacity:.5}
+.ed-msg{font-size:.8em;color:var(--muted);line-height:1.5;min-height:1.2em}
+.ed-msg.err{color:#d4202a}
+#tb .tbedit{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+#tb .tbedit .tbl{font-size:15px}
+#tok{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(420px,calc(100vw - 24px));background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.22);padding:14px 16px;z-index:40;font-size:18px;line-height:1.5}
+.tok-title{font-weight:700}
+.tok-note{color:var(--muted);font-size:15px;margin:4px 0 10px}
+.tok-in{display:block;width:100%;font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg)}
+#edtoast{position:fixed;left:50%;bottom:calc(var(--ph,110px) + 18px);transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 18px;border-radius:999px;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:41;max-width:calc(100vw - 32px)}
+#edtoast.show{opacity:.92}
