@@ -24,11 +24,30 @@
     if (pending[id] !== undefined) return pending[id];
     let v = null;
     try { v = JSON.parse(ls.get(pendKey(id)) || 'null'); } catch { v = null; }
+    if (v && v.enc) return null; // 日記的暫存是加密的，要等解密（見 loadPendingAsync）
     pending[id] = v && typeof v.text === 'string' ? v : null;
+    return pending[id];
+  }
+  async function loadPendingAsync(id) {
+    let v = null;
+    try { v = JSON.parse(ls.get(pendKey(id)) || 'null'); } catch { v = null; }
+    if (v && v.enc && DP() && DP().unlocked()) {
+      try {
+        const pw = DP().pass();
+        pending[id] = { text: await DP().decryptBlob(v.text, pw), base: await DP().decryptBlob(v.base, pw) };
+      } catch { pending[id] = null; ls.del(pendKey(id)); }
+    }
     return pending[id];
   }
   function savePending(id, text, base) {
     pending[id] = { text, base };
+    if (isDiary(id) && DP() && DP().unlocked()) {
+      const pw = DP().pass();
+      Promise.all([DP().encryptText(text, pw), DP().encryptText(base, pw)]).then(([t, b]) => {
+        if (pending[id] && pending[id].text === text) ls.set(pendKey(id), JSON.stringify({ enc: true, text: t, base: b }));
+      });
+      return;
+    }
     ls.set(pendKey(id), JSON.stringify(pending[id]));
   }
   function clearPending(id) { pending[id] = null; ls.del(pendKey(id)); }
@@ -46,7 +65,10 @@
     try { return MD.sectionsOf(t); } catch { return null; }
   }
 
+  const DP = () => window.DiaryPrivate;
+  const isDiary = id => !!(DP() && DP().isDiaryId(id));
   async function fetchRemote(id) {
+    if (isDiary(id)) return await DP().diaryText(id); // 日記：抓加密檔並解密
     const r = await fetch('content/items/' + encodeURIComponent(id) + '.md?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error('http ' + r.status);
     return await r.text();
@@ -54,6 +76,12 @@
 
   // 打開一篇時，背景抓網站上的原稿，決定本機暫存還要不要留
   async function refreshRemote(id) {
+    if (isDiary(id)) {
+      if (!(DP() && DP().unlocked())) return;
+      const before = pending[id];
+      await loadPendingAsync(id);
+      if (pending[id] && pending[id] !== before && curId === id) rerender(id);
+    }
     let text;
     try { text = await fetchRemote(id); } catch { return; }
     if (curId !== id) { remote[id] = text; return; }
@@ -222,6 +250,7 @@
   function errText(err) {
     if (err && err.code === 'auth') return '權杖無效或沒有權限。請到右下角「Aa」重新設定權杖，修改的文字還在這裡。';
     if (err && err.code === 'conflict') return '這篇剛剛在別處被改過，這一段的位置對不上了。請複製你改的文字，按取消，重新整理後再改。';
+    if (err && err.code === 'decrypt') return '這篇日記解不開，請重新整理頁面後再試。';
     if (err && err.code === 'missing') return '網站上找不到這篇的原稿，暫時不能儲存。';
     if (err && err.code === 'limit') return 'GitHub 暫時限制了請求次數，請稍後再試。修改的文字還在這裡。';
     return '沒有儲存成功，可能是網路不通。修改的文字還在這裡，可以再按一次儲存。';
@@ -256,14 +285,19 @@
     return r;
   }
 
+  const repoPath = id => isDiary(id) ? 'content/private/' + encodeURIComponent(id) + '.enc.json' : 'content/items/' + encodeURIComponent(id) + '.md';
   async function getFile(id, token) {
-    const r = await api('content/items/' + encodeURIComponent(id) + '.md?ref=' + BRANCH + '&t=' + Date.now(), token);
+    const r = await api(repoPath(id) + '?ref=' + BRANCH + '&t=' + Date.now(), token);
     if (r.status === 401) throw E('auth');
     if (r.status === 403) throw E(r.headers.get('x-ratelimit-remaining') === '0' ? 'limit' : 'auth');
     if (r.status === 404) throw E('missing');
     if (!r.ok) throw E('net');
     const j = await r.json();
-    return { text: b64decode(j.content), sha: j.sha };
+    let text = b64decode(j.content);
+    if (isDiary(id)) {
+      try { text = await DP().decryptBlob(text, DP().pass()); } catch { throw E('decrypt'); }
+    }
+    return { text, sha: j.sha };
   }
 
   // 找出要改的區塊：優先用原本的位置，位置對不上時，全文只出現一次的相同內容也可以
@@ -284,9 +318,10 @@
       }
       const next = MD.applyEdit(f.text, k, val, del);
       if (next === f.text) return { text: next, base: f.text };
-      const r = await api('content/items/' + encodeURIComponent(ed.id) + '.md', token, {
+      const payload = isDiary(ed.id) ? await DP().encryptText(next, DP().pass()) : next; // 日記重新加密後再寫回
+      const r = await api(repoPath(ed.id), token, {
         method: 'PUT',
-        body: { message: '手機修改：' + ed.id, content: b64encode(next), sha: f.sha, branch: BRANCH },
+        body: { message: '手機修改：' + ed.id, content: b64encode(payload), sha: f.sha, branch: BRANCH },
       });
       if (r.ok) return { text: next, base: f.text };
       if (r.status === 401) throw E('auth');

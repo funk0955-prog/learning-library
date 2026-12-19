@@ -1,5 +1,5 @@
 // 學習庫：清單頁（#/）與內容頁（#/item/<id>），內容在 library.js（由 scripts/build.py 產生）
-const LIB = window.LIBRARY || [];
+let LIB = window.LIBRARY || []; // 解鎖日記後，private.js 會把日記併進來
 const app = document.getElementById('app');
 const synth = window.speechSynthesis;
 let rate = parseFloat(localStorage.getItem('rate') || '1');
@@ -378,7 +378,9 @@ function renderItem(id, keep, opts){
   if(keep) savePos(id, curChapter, anchor);
   limitsFor(ts);
   stop(); curId = id; hidePop(); drawMode = false; lastSel = [];
-  let x = LIB.find(i => i.id === id); if(!x){ location.hash = '#/'; return; }
+  let x = LIB.find(i => i.id === id);
+  if(!x && window.DiaryPrivate && DiaryPrivate.isLockedDiary(id)){ DiaryPrivate.renderLocked(id); return; }
+  if(!x){ location.hash = '#/'; return; }
   const editedSecs = window.KBEdit && KBEdit.sectionsFor(id);
   if(editedSecs) x = Object.assign({}, x, {sections: editedSecs}); // 手機上改過、網站還沒重新產生的版本
   if(viewedThisOpen !== id){ viewedThisOpen = id; bumpView(id); }
@@ -452,6 +454,7 @@ function renderItem(id, keep, opts){
   <div id="tb-hint" class="tbhint"></div>
   <div class="tbrow"><button id="tb-clear" class="quiet">${clearLab}</button><button id="tb-close" class="quiet">收起</button></div>
   <div class="tbrow tbedit"><span class="tbl" id="tb-token-lab">修改文字：點三下段落</span><button id="tb-token" class="quiet">設定權杖</button></div>
+  <div class="tbrow tbdiary"><button id="tb-diary" class="quiet">解鎖日記</button></div>
 </div>`;
   app.classList.add('reader');
   app.innerHTML = html; window.scrollTo(0, 0);
@@ -515,6 +518,7 @@ function renderItem(id, keep, opts){
   };
   noFocus(document.getElementById('tb-draw')); // 只有「畫紅線」要保住選取範圍
   if(window.KBEdit) KBEdit.onRender(id);
+  if(window.DiaryPrivate) DiaryPrivate.onRender();
   if(keep){
     if(wasOpen) fab.click();
     if(wasDraw) document.getElementById('tb-mode').click();
@@ -558,6 +562,7 @@ window.addEventListener('resize', setPlayerH);
 function route(){
   const m = (location.hash || '').match(/^#\/item\/(.+)$/);
   if(!m){ renderList(); return; }
+  if(window.DiaryPrivate && DiaryPrivate.holdRoute()) return; // 正在靜默解鎖日記，等一下再畫
   const segs = m[1].split('/').map(seg => { try { return decodeURIComponent(seg); } catch { return seg; } });
   const alias = ALIASES[segs[0]];
   if(alias){ location.replace(chapterHash(alias.id, alias.ch, alias.section)); return; }

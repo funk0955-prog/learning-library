@@ -122,3 +122,10 @@ main.reader{overflow-wrap:anywhere}
 .tok-in{display:block;width:100%;font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg)}
 #edtoast{position:fixed;left:50%;bottom:calc(var(--ph,110px) + 18px);transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 18px;border-radius:999px;font-size:17px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:41;max-width:calc(100vw - 32px)}
 #edtoast.show{opacity:.92}
+
+/* 日記鎖定畫面與密碼框 */
+.locked{padding:40px 0;text-align:center}
+.locked p{font-size:1.1em;margin:0 0 18px}
+.locked button{font:inherit;font-size:19px;padding:12px 22px;border-radius:999px;border:1px solid var(--fg);background:var(--fg);color:var(--bg)}
+#pwbox{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(420px,calc(100vw - 24px));background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.22);padding:14px 16px;z-index:40;font-size:18px;line-height:1.5}
+#tb .tbdiary{margin-top:0}
