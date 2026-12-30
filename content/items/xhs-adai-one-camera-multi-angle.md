@@ -3,7 +3,7 @@ id: xhs-adai-one-camera-multi-angle
 title: 只拍一個機位，AI 怎麼變出多角度
 author: 野生阿呆
 type: video
-category: AI 工具
+category: AI拍片知識庫
 source: 小紅書／野生阿呆／http://xhslink.com/o/9MEmF24Ovlg
 blurb: 只用一個固定機位拍，再用 AI 變出特寫、側面、杯底穿越、環繞等鏡頭。三步法：先讓 ChatGPT 當導演討論分鏡，照表拍完切成短段再生成，最後剪輯拼接。
 date: 2026-12-14

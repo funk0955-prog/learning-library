@@ -2,7 +2,7 @@ id: yt-insta360-goultra-uncle-lo
 title: 吃灰？不知道怎麼拍？你可能不會用口袋相機！Insta360 GO Ultra
 author: Uncle Lo（阿盧）
 type: video
-category: 攝影學習
+category: AI拍片知識庫
 source: YouTube／Uncle Lo／https://www.youtube.com/watch?v=HbwxS9qy7eg
 blurb: 把 GO Ultra 當行車記錄儀常年架在車上，配四樣配件，一台相機用出多台的感覺
 date: 2025-08-21

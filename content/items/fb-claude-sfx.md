@@ -2,7 +2,7 @@ id: fb-claude-sfx
 title: 用 Claude 剪片一定要裝的三個音效工具
 author: Genai Nicholas
 type: video
-category: AI 工具
+category: AI拍片知識庫
 source: Facebook 分享／Genai Nicholas／https://www.facebook.com/reel/2181782052422488
 blurb: Openverse 搜開放授權音訊、Real SFX 對時間線配音效、Earshot 用程式碼生成聲音，工具本身免費但要先有 Claude Code
 date: 2026-12-02

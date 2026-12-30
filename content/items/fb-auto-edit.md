@@ -2,7 +2,7 @@ id: fb-auto-edit
 title: 自動剪輯怎麼用：用 Claude Code 當剪輯師
 author: 關登元
 type: video
-category: AI 工具
+category: AI拍片知識庫
 source: Facebook 分享／關登元／https://www.facebook.com/reel/2182233732501604
 blurb: 安裝、五段式剪片、審片小幫手，以及怎麼把 Claude Code 訓練成你的剪輯師
 date: 2026-11-30

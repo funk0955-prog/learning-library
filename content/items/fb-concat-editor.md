@@ -2,7 +2,7 @@ id: fb-concat-editor
 title: 免費開源的剪映替代品 Concat
 author: 小礦工挖挖礦
 type: video
-category: AI 工具
+category: AI拍片知識庫
 source: Facebook 分享／小礦工挖挖礦／https://www.facebook.com/reel/1438067494386986
 blurb: 用 Rust 寫的離線剪輯軟體，本機字幕和配音，還能讓 AI 代理直接操作剪片
 date: 2026-10-28
